@@ -1,0 +1,11 @@
+apiVersion: chaos-mesh.org/v1alpha1  # Kubernetes에 이 파일이 Chaos Mesh용임을 알림
+kind: PodChaos    # 장애 유형: Pod 종료
+metadata:
+  name: scenario-a-pod-kill
+  namespace: shop
+spec:
+  action: pod-kill
+  mode: one   # 하나만 종료
+  selector:
+    namespaces: [shop]
+    labelSelectors: {app: payment}    # 대상은 결제 서비스

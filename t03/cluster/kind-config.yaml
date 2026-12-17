@@ -1,0 +1,26 @@
+# Team 03 kind 클러스터 — control-plane 1 + worker 3 (담당: 유일연)
+# 노드 이미지를 고정해 팀원 모두 같은 쿠버네티스 버전(1.34.0)을 쓴다. kind v0.30.0 기준 기본 이미지.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: t03
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
+    # 호스트 포트 매핑은 클러스터를 만들 때만 설정할 수 있다 (나중에 추가 불가).
+    # NodePort 서비스로 받아 호스트 localhost로 노출한다. port-forward는 부하 시험에 쓰지 않는다.
+    extraPortMappings:
+      - containerPort: 30080   # Istio Ingress Gateway → 주문 서비스 (k6 부하 대상)
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30090   # Prometheus (실험 러너가 지표 조회)
+        hostPort: 30090
+        protocol: TCP
+      - containerPort: 30030   # Grafana (대시보드)
+        hostPort: 30030
+        protocol: TCP
+  - role: worker
+    image: kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
+  - role: worker
+    image: kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
+  - role: worker
+    image: kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a

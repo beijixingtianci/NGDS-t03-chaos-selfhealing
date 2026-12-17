@@ -1,0 +1,5 @@
+# 복구 기능 OFF = base 그대로. (시나리오 A·B 공통)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

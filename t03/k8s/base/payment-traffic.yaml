@@ -1,0 +1,21 @@
+# 주문 → 결제 경로의 트래픽 정책 — base = 「복구 기능 OFF」의 정의.
+#   재시도 0회 (Istio 기본 2회 재시도를 명시적으로 끔), 타임아웃 없음, 서킷브레이커 없음.
+# ON은 overlays/on/payment-traffic.yaml 이 같은 이름의 리소스를 덮어쓴다 (담당: 장양).
+# 이름을 OFF/ON에서 똑같이 유지해야 deploy.sh로 전환할 때 이전 설정이 남지 않는다.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: payment
+spec:
+  hosts: [payment]
+  http:
+    - route:
+        - destination: {host: payment, port: {number: 8080}}
+      retries: {attempts: 0}
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: payment
+spec:
+  host: payment

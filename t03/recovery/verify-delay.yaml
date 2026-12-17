@@ -1,0 +1,25 @@
+# 장양 검증용 임시 장애 — 결제 → 주문 방향 응답만 2초 지연, 60초 뒤 자동 해제
+# (정식 시나리오 B는 유흠의 chaos/scenario-b-delay.yaml. 이름이 달라 서로 겹치지 않음)
+# target으로 「주문 파드로 가는 트래픽」만 지연 → kubelet의 probe 트래픽은 지연되지 않는다(README 2절).
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: verify-payment-delay
+  namespace: shop
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces: [shop]
+    labelSelectors: {app: payment}
+  delay:
+    latency: "2s"
+    correlation: "100"
+    jitter: "0ms"
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces: [shop]
+      labelSelectors: {app: order}
+  duration: "60s"

@@ -1,0 +1,25 @@
+{
+ "name": "B-on-2",
+ "scenario": "B",
+ "mode": "on",
+ "run": "2",
+ "payment_pods": 3,
+ "requests": 15000,
+ "baseline_p95_ms": 25.5,
+ "mttr_s": 93,
+ "error_peak": 0.0,
+ "availability_after_inject": 1.0,
+ "fault_p95_ms": 1003.2,
+ "fault_slow_share_500ms": 0.0985,
+ "codes_after_inject": {
+  "202": 6005,
+  "201": 5995
+ },
+ "envoy_flags_after_inject": {
+  "504 UT": 591,
+  "503 UH": 5414,
+  "200 -": 5995
+ },
+ "payment_201_back_s_after_fault": 0,
+ "circuit_open_s_after_inject": 2.26
+}

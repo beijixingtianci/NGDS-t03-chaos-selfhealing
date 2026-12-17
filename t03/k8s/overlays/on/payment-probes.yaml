@@ -1,0 +1,21 @@
+# 담당: 유일연 — 결제 서비스 probe (ON에만 적용)
+# readiness: 초기화(5초)가 끝나기 전에는 Service 엔드포인트에서 빠져 트래픽을 받지 않는다.
+# liveness : 응답이 없으면 컨테이너를 재시작한다. 초기화 중에 죽이지 않도록 10초 뒤부터 검사.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+spec:
+  template:
+    spec:
+      containers:
+        - name: payment
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3

@@ -1,0 +1,10 @@
+{
+  "dataset": "metrics_abort.json",
+  "baseline_p95_ms": 119.66666666666667,
+  "max_err_pct": 45.0,
+  "max_p95_ms": 410,
+  "inject_t_s": 10,
+  "mttr_s": null,
+  "result": "중단: 오류율 과다로 실험이 안전하게 중단됨",
+  "deploy_info": "mock (실제 클러스터 미연결)"
+}

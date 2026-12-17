@@ -1,0 +1,36 @@
+# 결제 서비스 — base = 「복구 기능 OFF」 상태: 단일 복제, probe 없음.
+# ON에서의 차이(probe·복제·분산)는 overlays/on 의 패치로만 추가한다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  labels: {app: payment}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payment}
+  template:
+    metadata:
+      labels: {app: payment, version: v1}
+    spec:
+      imagePullSecrets: [{name: ecr-cred}]   # ECR 사용 시에만 필요. 없으면 경고만 나고 로컬 이미지로 동작
+      containers:
+        - name: payment
+          image: t03/payment:dev               # deploy.sh가 빌드 태그로 바꿔 배포
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: STARTUP_DELAY_SECONDS, value: "5"}   # 실험 조건: OFF/ON 동일
+            - {name: PROCESSING_MS, value: "20"}
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+  labels: {app: payment}
+spec:
+  selector: {app: payment}
+  ports: [{name: http, port: 8080, targetPort: http}]   # 포트 이름 http → Istio가 HTTP로 인식

@@ -1,0 +1,23 @@
+# 담당: 장양 — 결제 3개 복제, 워커 노드마다 1개 (검증 반영 v1.1)
+#
+# nodeTaintsPolicy: Honor 를 반드시 둔다.
+#   기본값(Ignore)이면 taint가 있는 control-plane 노드도 분산 계산의 「도메인」으로 들어간다.
+#   control-plane에는 파드가 0개라 전역 최솟값이 항상 0 → 워커마다 최대 1개만 허용된다.
+#   평소 3개는 들어가지만, 롤링 업데이트(RESTART=1 deploy.sh)의 4번째 surge 파드는
+#   어느 워커에도 못 들어가 Pending → maxUnavailable 0 이라 롤아웃이 멈춘다(교착).
+#   Honor면 control-plane이 계산에서 빠져 (2,1,1) 배치가 허용되고 롤아웃이 정상 진행된다.
+#   근거: Kubernetes 문서 「Pod Topology Spread Constraints」 nodeTaintsPolicy (기본 Ignore)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+spec:
+  replicas: 3
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          labelSelector: {matchLabels: {app: payment}}

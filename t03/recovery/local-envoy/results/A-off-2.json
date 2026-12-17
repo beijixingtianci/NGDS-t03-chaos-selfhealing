@@ -1,0 +1,22 @@
+{
+ "name": "A-off-2",
+ "scenario": "A",
+ "mode": "off",
+ "run": "2",
+ "payment_pods": 1,
+ "requests": 15000,
+ "baseline_p95_ms": 24.2,
+ "mttr_s": 22,
+ "error_peak": 0.4187,
+ "availability_after_inject": 0.97392,
+ "fault_p95_ms": 24.7,
+ "fault_slow_share_500ms": 0.0,
+ "codes_after_inject": {
+  "502": 313,
+  "201": 11687
+ },
+ "envoy_flags_after_inject": {
+  "503 UC": 313,
+  "200 -": 11687
+ }
+}

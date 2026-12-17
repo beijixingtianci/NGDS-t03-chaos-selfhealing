@@ -1,0 +1,22 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: scenario-b-delay
+  namespace: shop
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces: [shop]
+    labelSelectors: {app: payment}
+  delay:
+    latency: "2s"
+    correlation: "100"
+    jitter: "0ms"
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces: [shop]
+      labelSelectors: {app: order}
+  duration: "120s"

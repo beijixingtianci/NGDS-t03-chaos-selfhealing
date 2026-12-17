@@ -1,0 +1,48 @@
+# 담당: 장양 — 주문 → 결제 트래픽 정책 (검증 반영 v1.1). base의 같은 이름 리소스를 덮어쓴다.
+#
+# timeout 1s
+#   결제가 2초 지연돼도 주문은 1초 안에 실패(504, 플래그 UT)로 판정 → 폴백 202.
+# retries (빠른 실패만)
+#   연결 실패·리셋·503만 재시도. 느린 응답은 재시도하지 않는다(지연된 서비스에 부하만 더함).
+#   Istio는 재시도 시 previous_hosts 조건을 기본으로 넣어 「다른 파드」로 다시 보낸다 → 시나리오 A.
+#   perTryTimeout은 두지 않는다 — 두면 그 값이 사실상의 타임아웃이 된다(규약 D3).
+# outlierDetection (서킷브레이커)
+#   Envoy 기본 모드(split_external_local_origin_errors=false)에서는 타임아웃·리셋·연결 실패 같은
+#   「로컬 발생 오류」도 5xx와 같은 카운터로 센다(Envoy 문서 Outlier detection). 그래서 1초
+#   타임아웃이 연속 5회 나면 그 파드가 제외된다(D2의 답). 모든 파드가 제외되면 Envoy가 즉시
+#   503(플래그 UH)을 돌려줘 1초를 기다리지 않고 폴백한다 = 서킷 오픈.
+#   baseEjectionTime 10s: 같은 파드가 다시 제외될 때마다 제외 시간이 10·20·30초로 늘어난다.
+#   15초로 두면 장애가 끝난 뒤에도 최대 50초 동안 파드가 제외된 채 남아 실제 결제(201)가 늦게 돌아온다.
+#   로컬 Envoy 1.36 재현 실험(recovery/local-envoy)에서 15s → 10s로 결제 정상화 50초 → 20초, 다른 지표 손해 없음.
+#   minHealthPercent 0: 건강한 파드 비율이 낮아도 제외를 멈추지 않음(패닉 모드 끔). Istio 기본값도
+#   0이지만, 「전부 제외 = 서킷 오픈」이 이 설정에 달려 있으므로 명시한다.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: payment
+spec:
+  hosts: [payment]
+  http:
+    - route:
+        - destination: {host: payment, port: {number: 8080}}
+      timeout: 1s
+      retries:
+        attempts: 2
+        retryOn: connect-failure,refused-stream,unavailable,reset,503
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: payment
+spec:
+  host: payment
+  trafficPolicy:
+    connectionPool:
+      http:
+        http1MaxPendingRequests: 200   # 50건/초 × 1초 = 동시 50건 → 여유 있게
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 5s
+      baseEjectionTime: 10s
+      maxEjectionPercent: 100
+      minHealthPercent: 0

@@ -1,0 +1,20 @@
+{
+ "name": "A-on-2",
+ "scenario": "A",
+ "mode": "on",
+ "run": "2",
+ "payment_pods": 3,
+ "requests": 15000,
+ "baseline_p95_ms": 24.8,
+ "mttr_s": 1,
+ "error_peak": 0.0,
+ "availability_after_inject": 1.0,
+ "fault_p95_ms": 24.8,
+ "fault_slow_share_500ms": 0.0,
+ "codes_after_inject": {
+  "201": 12000
+ },
+ "envoy_flags_after_inject": {
+  "200 -": 12000
+ }
+}

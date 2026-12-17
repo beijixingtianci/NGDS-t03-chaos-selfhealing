@@ -1,0 +1,10 @@
+{
+  "dataset": "metrics_fake.json",
+  "baseline_p95_ms": 119.66666666666667,
+  "max_err_pct": 12.0,
+  "max_p95_ms": 240,
+  "inject_t_s": 10,
+  "mttr_s": 50,
+  "result": "복구 판정 통과",
+  "deploy_info": "mock (실제 클러스터 미연결)"
+}

@@ -1,0 +1,10 @@
+# 복구 기능 ON = base + 아래 패치. OFF와의 차이는 이 파일 목록이 전부다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - path: payment-probes.yaml     # 담당: 유일연  — liveness·readiness probe
+  - path: payment-replicas.yaml   # 담당: 장양    — 3개 복제, 워커 노드 분산 (초안)
+  - path: payment-traffic.yaml    # 담당: 장양    — 타임아웃·재시도·서킷브레이커 (초안)
+  - path: order-fallback.yaml     # 담당: 장양    — 주문 폴백 켜기 (초안)

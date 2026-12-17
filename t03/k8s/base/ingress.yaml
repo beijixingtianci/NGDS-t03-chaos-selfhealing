@@ -1,0 +1,24 @@
+# 외부(k6) → Istio Ingress Gateway → 주문 서비스. 오류율은 이 지점에서 측정한다.
+# 이 경로의 재시도는 OFF/ON 모두 끈다: Istio는 기본으로 2회 재시도하므로, 그대로 두면
+# 사용자에게 보이는 오류가 가려져 측정이 왜곡된다.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: shop-gateway
+spec:
+  selector: {istio: ingressgateway}
+  servers:
+    - port: {number: 80, name: http, protocol: HTTP}
+      hosts: ["*"]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: order-ingress
+spec:
+  hosts: ["*"]
+  gateways: [shop-gateway]
+  http:
+    - route:
+        - destination: {host: order, port: {number: 8080}}
+      retries: {attempts: 0}

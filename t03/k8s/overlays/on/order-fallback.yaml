@@ -1,0 +1,13 @@
+# 담당: 장양 — 결제 실패 시 주문을 「결제 대기」(202)로 접수 + 결제가 돌아오면 자동 재결제
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+spec:
+  template:
+    spec:
+      containers:
+        - name: order
+          env:
+            - {name: FALLBACK_ENABLED, value: "true"}
+            - {name: RECONCILE_ENABLED, value: "true"}   # 결제 대기 주문 자동 재결제 (reconciler.py)

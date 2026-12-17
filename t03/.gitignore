@@ -1,0 +1,7 @@
+.tools/
+.image-tag
+.ecr-registry
+__pycache__/
+.pytest_cache/
+*.pyc
+k6-summary.json
